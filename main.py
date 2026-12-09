@@ -74,6 +74,15 @@ class AlgorithmVisualizer(App):
 
         self.query_one("#stats").border_title = "Execution"
 
+        self.array = [
+            random.randint(1,100)
+            for _ in range(20)
+        ]
+
+        self.query_one("#chart", Static).update(
+            render_bars(self.array)
+        )
+
 
 if __name__ == "__main__":
     AlgorithmVisualizer().run()
