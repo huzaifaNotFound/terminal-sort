@@ -1,5 +1,7 @@
 from textual.app import App, ComposeResult
 from textual.widgets import Static
+from textual.containers import Vertical, Horizontal, Grid
+
 
 class AlgorithmVisualizer(App):
 
@@ -8,24 +10,68 @@ class AlgorithmVisualizer(App):
     def compose(self) -> ComposeResult:
 
         yield Static(
-        "Algorithm Visualizer",
-        id="heading"
-    )
+            "Algorithm Visualizer",
+            id="topbar"
+        )
 
-        yield Static(
-            "Bubble Sort",
-            id="algorithm"
-     )
+        with Horizontal(id="workspace"):
 
-        yield Static(
-            "Comparisons: 0",
-            classes="muted"
-     )
+            with Vertical(id="sidebar"):
 
-        yield Static(
-            "Swaps: 0",
-            classes="muted"
-     )
+                yield Static(
+                    "> Bubble Sort\n"
+                    "  Selection Sort\n"
+                    "  Insertion Sort",
+                    id="algorithms"
+                )
+
+                yield Static(
+                    "Size: 20\n"
+                    "Speed: 1x\n"
+                    "Data: Random",
+                    id="configuration"
+                )
+
+                yield Static(
+                    "Time: O(n²)\n"
+                    "Space: O(1)",
+                    id="complexity"
+                )
+
+            with Vertical(id="visualizer"):
+
+                yield Static(
+                    "Bubble Sort",
+                    id="algorithm"
+                )
+
+                yield Static(
+                    "Visualization goes here",
+                    id="chart"
+                )
+
+                yield Static(
+                    "Ready to sort.\n"
+                    "Comparisons: 0   Swaps: 0",
+                    id="stats"
+                )
+
+                yield Static(
+                    "space Play/Pause  n Step  r Reset  g Generate  q Quit",
+                    id="shortcuts"
+                )
+
+    def on_mount(self):
+
+        self.query_one("#algorithms").border_title = "Algorithms"
+
+        self.query_one("#configuration").border_title = "Configuration"
+
+        self.query_one("#complexity").border_title = "Complexity"
+
+        self.query_one("#visualizer").border_title = "Visualization"
+
+        self.query_one("#stats").border_title = "Execution"
 
 
 if __name__ == "__main__":

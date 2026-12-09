@@ -1,17 +1,69 @@
-Screen{
-    background: #0c0c0c;
+Screen {
+    background: #222431;
     color: #eeeeee;
+    layout: vertical;
+    padding: 0 1;
 }
 
-#heading{
-    text-style: bold;
-    color: #eeeeee;
+#topbar {
+    height: 3;
+    border: solid #a1abb0;
+    padding: 0 1;
 }
 
-#algorithm{
-    color: #64a5ff;
+#workspace {
+    height: 1fr;
 }
 
-.muted{
-    color: #808080;
+#sidebar {
+    width: 25;
+    height: 100%;
 }
+
+#algorithms {
+    height: auto;
+    border: solid #e4b16d;
+    padding: 0 1;
+    color: #e4b16d;
+}
+
+#configuration {
+    height: auto;
+    border: solid #a1abb0;
+    padding: 0 1;
+}
+
+#complexity {
+    height: 1fr;
+    border: solid #a1abb0;
+    padding: 0 1;
+}
+
+#visualizer {
+    width: 1fr;
+    height: 100%;
+    border: solid #a1abb0;
+    padding: 0 1;
+}
+
+#algorithm {
+    height: 1;
+    color: #8bceda;
+}
+
+#chart {
+    height: 1fr;
+    content-align: center middle;
+}
+
+#stats {
+    height: 4;
+    border: solid #a1abb0;
+    padding: 0 1;
+}
+
+#shortcuts {
+    height: 1;
+    text-align: center;
+    color: #b0b3be;
+}   
