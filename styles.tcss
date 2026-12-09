@@ -1,0 +1,17 @@
+Screen{
+    background: #0c0c0c;
+    color: #eeeeee;
+}
+
+#heading{
+    text-style: bold;
+    color: #eeeeee;
+}
+
+#algorithm{
+    color: #64a5ff;
+}
+
+.muted{
+    color: #808080;
+}
