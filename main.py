@@ -1,7 +1,8 @@
 from textual.app import App, ComposeResult
 from textual.widgets import Static
 from textual.containers import Vertical, Horizontal, Grid
-
+import random
+from visualizer import render_bars
 
 class AlgorithmVisualizer(App):
 
