@@ -53,6 +53,7 @@ Screen {
 
 #chart {
     height: 1fr;
+    min-height: 15;
     content-align: center middle;
 }
 

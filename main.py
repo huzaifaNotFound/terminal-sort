@@ -80,8 +80,13 @@ class AlgorithmVisualizer(App):
         ]
 
         self.query_one("#chart", Static).update(
-            render_bars(self.array)
-        )
+            render_bars(
+                 self.array,
+                 active=(),
+                 sorted_indices=(),
+                 operation="compare"
+    )
+)
 
 
 if __name__ == "__main__":
