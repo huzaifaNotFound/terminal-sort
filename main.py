@@ -79,6 +79,13 @@ class AlgorithmVisualizer(App):
             for _ in range(20)
         ]
 
+        self.sort_timer = self.set_interval(
+            0.1,
+            self.tick,
+            pause=True
+        )
+
+        self.reset_sort()
 
 
 
