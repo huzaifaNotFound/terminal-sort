@@ -9,21 +9,21 @@ def bubble_sort(array):
 
             yield{
                 "type":"compare",
-                "indices": (j, j-1)
+                "indices": (j, j+1)
             }
 
-            if array[j] > array[j-1]:
+            if array[j] > array[j+1]:
 
-                array[j], array[j-1] = (array[j-1], array[j])
+                array[j], array[j+1] = (array[j+1], array[j])
 
                 swapped = True
 
                 yield{
                     "type": "swap",
-                    "indices":(j, j-1)
+                    "indices":(j, j+1)
                 }
 
-        yeild{
+        yield{
             "type":"sorted",
             "indices": (n - i-1,)
         }
@@ -31,7 +31,7 @@ def bubble_sort(array):
         if not swapped:
             break
 
-    yeild{
+    yield{
         "type":"sorted",
         "indices": tuple(range(n))
     }
