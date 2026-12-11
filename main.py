@@ -19,7 +19,7 @@ class AlgorithmVisualizer(App):
 
             with Vertical(id="sidebar"):
 
-                yield Static(
+                yield Static( 
                     "> Bubble Sort\n"
                     "  Selection Sort\n"
                     "  Insertion Sort",
@@ -38,7 +38,7 @@ class AlgorithmVisualizer(App):
                     "Space: O(1)",
                     id="complexity"
                 )
-
+ 
             with Vertical(id="visualizer"):
 
                 yield Static(
@@ -74,19 +74,12 @@ class AlgorithmVisualizer(App):
 
         self.query_one("#stats").border_title = "Execution"
 
-        self.array = [
+        self.original_array = [
             random.randint(1,100)
             for _ in range(20)
         ]
 
-        self.query_one("#chart", Static).update(
-            render_bars(
-                 self.array,
-                 active=(),
-                 sorted_indices=(),
-                 operation="compare"
-    )
-)
+
 
 
 if __name__ == "__main__":

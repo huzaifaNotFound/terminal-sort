@@ -1,7 +1,9 @@
 from algorithms.bubble import bubble_sort
+from algorithms.selection import selection_sort
 
 algorithms = [
-    bubble_sort
+    bubble_sort,
+    selection_sort
 ]
 
 test_cases = [
@@ -22,10 +24,6 @@ for algorithm in algorithms:
         for operation in algorithm(array):
             pass
 
-        assert array == sorted(test_case), (
-    f"\nInput: {test_case}"
-    f"\nExpected: {sorted(test_case)}"
-    f"\nActual: {array}"
-)
+        assert array == sorted(test_case)
 
     print(algorithm.__name__, "passed")

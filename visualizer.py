@@ -9,7 +9,7 @@ COLORS = {
     "sorted": "#8dbf85"
 }
 
-
+ 
 def render_bars(
     array,
     height=15,
