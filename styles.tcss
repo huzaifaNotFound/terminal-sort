@@ -60,13 +60,13 @@ Screen {
     content-align: center bottom;
     text-align: left;
 
-    overflow: hidden hidden;
+    overflow: hidden hidden;  
     text-wrap: nowrap;
     text-overflow: clip;
 }
 
 #stats {
-    height: 4;
+    height: 5;
     border: solid #a1abb0;
     padding: 0 1;
 }
@@ -75,4 +75,10 @@ Screen {
     height: 2;
     text-align: center;
     color: #b0b3be;
+}
+
+#legend {
+    height: auto;
+    text-align: center;
+    margin-top: 1;
 }

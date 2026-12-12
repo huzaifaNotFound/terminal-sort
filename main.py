@@ -3,6 +3,7 @@ from textual.widgets import Static
 from textual.containers import Vertical, Horizontal, Grid
 import random
 
+import time
 from visualizer import render_bars
 
 from algorithms.bubble import bubble_sort
@@ -114,6 +115,14 @@ class AlgorithmVisualizer(App):
                 )
 
                 yield Static(
+                    "[#b0b3be]■ Unsorted[/]   "
+                    "[#e4b16d]■ Compare[/]   "
+                    "[#d47777]■ Swap[/]   "
+                    "[#8dbf85]■ Sorted[/]",
+                    id="legend"
+                )
+
+                yield Static(
                     "Ready to sort.\n"
                     "Comparisons: 0   Swaps: 0",
                     id="stats"
@@ -175,6 +184,10 @@ class AlgorithmVisualizer(App):
 
         self.comparisons = 0
         self.swaps = 0
+        self.steps = 0
+
+        self.elapsed_time = 0.0
+        self.started_at = None
 
         self.active_indices = () 
         self.sorted_indices = set()
@@ -196,8 +209,7 @@ class AlgorithmVisualizer(App):
 
         except StopIteration:
 
-            self.sort_timer.pause()
-            self.sort_running = False
+            self.pause_playback()
             self.sort_complete = True
 
             self.active_indices = ()
@@ -207,6 +219,8 @@ class AlgorithmVisualizer(App):
 
             self.refresh_visualizer()
             return
+
+        self.steps += 1
 
         self.operation_type = step["type"]
         self.active_indices = step["indices"]
@@ -277,14 +291,40 @@ class AlgorithmVisualizer(App):
             self.speed_index -=1
             self.update_speed()
 
+    def render_progress(self):
 
+        total = len(self.array)
 
-    def refresh_visualizer(self):
+        if total == 0:
+            return "Sorted: 0%"
+
+        progress = len(self.sorted_indices) / total
+
+        percentage = int(progress * 100)
+
+        width = 20
+
+        filled = int(progress * width)
+
+        bar = "█" * filled
+        empty = "░" * (width - filled)
+
+        return (
+            f"Sorted: "
+            f"[#8dbf85]{bar}[/]"
+            f"[#414350]{empty}[/] "
+            f"{percentage}%"
+        )
+
+    def draw_chart(self):
 
         chart = self.query_one("#chart", Static)
 
         width = chart.content_size.width
-        height = chart.content_size.height
+        height = int(chart.content_size.height * 0.7)
+
+        if width <= 0 or height <= 0:
+            return
 
         chart.update(
             render_bars(
@@ -298,10 +338,18 @@ class AlgorithmVisualizer(App):
             layout=False
         )
 
+
+    def refresh_visualizer(self):
+
+        self.draw_chart()
+
         self.query_one("#stats", Static).update(
             f"{self.operation_message}\n"
             f"Comparisons: {self.comparisons}   "
-            f"Swaps: {self.swaps}"
+            f"Swaps: {self.swaps}   "
+            f"Steps: {self.steps}   "
+            f"Time: {self.get_elapsed_time():.2f}s\n"
+            f"{self.render_progress()}"
         )
 
         if self.sort_complete:
@@ -310,7 +358,7 @@ class AlgorithmVisualizer(App):
         elif self.sort_running:
             status = "[#8bceda]Running[/]"
 
-        elif self.comparisons > 0:
+        elif self.steps > 0:
             status = "[#e4b16d]Paused[/]"
 
         else:
@@ -367,22 +415,45 @@ class AlgorithmVisualizer(App):
 
         self.advance()
 
+    def get_elapsed_time(self):
 
+        elapsed = self.elapsed_time
+
+        if self.started_at is not None:
+
+            elapsed += time.monotonic() - self.started_at
+
+        return elapsed
+
+    def pause_playback(self):
+
+        if self.started_at is not None:
+
+            self.elapsed_time += (
+                time.monotonic() - self.started_at
+            )
+
+            self.started_at = None
+
+        self.sort_running = False
+
+        self.sort_timer.pause()
 
     def action_toggle_play(self):
 
         if self.sort_complete:
-            return
+            self.reset_sort()
 
         if self.sort_running:
 
-            self.sort_timer.pause()
-            self.sort_running = False
+            self.pause_playback()
 
         else:
 
-            self.sort_timer.resume()
             self.sort_running = True
+            self.started_at = time.monotonic()
+
+            self.sort_timer.resume()
 
         self.refresh_visualizer()
 
@@ -390,6 +461,7 @@ class AlgorithmVisualizer(App):
 
     def action_step(self):
 
+        self.pause_playback()
         self.advance()
 
 

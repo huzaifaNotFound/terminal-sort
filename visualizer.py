@@ -34,7 +34,7 @@ def render_bars(
 
     gap = 1 if width >= 2 * n - 1 else 0
 
-    bar_width = (width + gap) // n - gap
+    bar_width = max(1, int(((width + gap) // n - gap) * 0.8))
 
     maximum = max(array) or 1
 
