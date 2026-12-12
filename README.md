@@ -3,6 +3,9 @@
 An interactive terminal-based sorting algorithm visualizer built with Python, Textual and Rich. It lets visualize sorting algorithms step by step, control their execution and observe how different algorithms work.
 
 ## Screenshot
+<img width="1529" height="924" alt="image" src="https://github.com/user-attachments/assets/bef4c404-03d2-4df8-adb1-6056951bed68" />
+<img width="431" height="99" alt="image" src="https://github.com/user-attachments/assets/39116ecb-2da6-43e7-bbc3-e2d8c226b1de" />
+<img width="1310" height="719" alt="image" src="https://github.com/user-attachments/assets/fb28da53-4d89-470b-9e3e-0df395676aed" />
 
 
 ## Features
