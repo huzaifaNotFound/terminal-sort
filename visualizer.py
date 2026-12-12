@@ -9,17 +9,34 @@ COLORS = {
     "sorted": "#8dbf85"
 }
 
- 
+
 def render_bars(
     array,
     height=15,
     active=(),
     sorted_indices=(),
-    operation="compare"
+    operation="compare",
+    width=60
 ):
- 
+
     output = Text()
-    maximum = max(array, default=1) or 1
+
+    n = len(array)
+
+    if n == 0 or height <= 0 or width <= 0:
+        return output
+
+    if width < n:
+        return Text(
+            "Terminal too narrow.",
+            style="#e4b16d"
+        )
+
+    gap = 1 if width >= 2 * n - 1 else 0
+
+    bar_width = (width + gap) // n - gap
+
+    maximum = max(array) or 1
 
     heights = [
         max(1, round(value / maximum * height))
@@ -37,16 +54,23 @@ def render_bars(
                 color = COLORS[operation]
 
             else:
-                color = COLORS["unsorted"]    
+                color = COLORS["unsorted"]
 
-            if bar_height >= row: 
+            if bar_height >= row:
+
                 output.append(
-                    "██ ", style=color
+                    "█" * bar_width,
+                    style=color
                 )
+
             else:
-                output.append("   ")
+
+                output.append(" " * bar_width)
+
+            if index < n - 1:
+                output.append(" " * gap)
 
         if row > 1:
             output.append("\n")
 
-    return output 
+    return output

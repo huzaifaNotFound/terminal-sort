@@ -2,12 +2,53 @@ from textual.app import App, ComposeResult
 from textual.widgets import Static
 from textual.containers import Vertical, Horizontal, Grid
 import random
+
 from visualizer import render_bars
+
 from algorithms.bubble import bubble_sort
+from algorithms.selection import selection_sort
+from algorithms.insertion import insertion_sort
+
+class Chart(Static):
+
+    def on_resize(self, event):
+
+        if hasattr(self.app, "array"):
+            self.app.refresh_visualizer()
+
 
 class AlgorithmVisualizer(App):
 
     CSS_PATH = "styles.tcss"
+
+    ALGORITHMS = {
+        "bubble": {
+            "name": "Bubble Sort",
+            "function": bubble_sort,
+            "best": "O(n)",
+            "average": "O(n²)",
+            "worst": "O(n²)",
+            "space": "O(1)"
+        },
+        "selection": {
+            "name" : "Selection Sort",
+            "function":selection_sort,
+            "best": "O(n²)",
+            "average":"O(n²)",
+            "worst":"O(n²)",
+            "space": "O(1)"
+        },
+        "insertion": {
+            "name": "Insertion Sort",
+            "function": insertion_sort,
+            "best": "O(n)",
+            "average":"O(n²)",
+            "worst":"O(n²)",
+            "space":"O(1)"
+        }
+    }
+
+    SPEEDS = [0.25, 0.5, 1, 2, 5, 10]
 
     BINDINGS = [
         ("space", "toggle_play", "Play/Pause"),
@@ -15,6 +56,16 @@ class AlgorithmVisualizer(App):
         ("r", "reset", "Reset"),
         ("g", "generate", "Generate"),
         ("q", "quit", "Quit"),
+        ("1", "select_algorithm('bubble')", "Bubble Sort"),
+        ("2", "select_algorithm('selection')", "Selection Sort"),
+        ("3", "select_algorithm('insertion')", "Insertion Sort"),
+
+        ("right", "increase_speed", "Faster"),
+        ("left", "decrease_speed", "Slower"),
+
+        ("a", "decrease_size", "Smaller Array"),
+        ("d", "increase_size", "Larger Array"),
+
     ]
 
 
@@ -57,7 +108,7 @@ class AlgorithmVisualizer(App):
                     id="algorithm"
                 )
 
-                yield Static(
+                yield Chart(
                     "Visualization goes here",
                     id="chart"
                 )
@@ -69,10 +120,11 @@ class AlgorithmVisualizer(App):
                 )
 
                 yield Static(
-                    "space Play/Pause  n Step  r Reset  g Generate  q Quit",
-                    id="shortcuts"
+                    "Space Play/Pause | N Step | R Reset | G Generate | "
+                    "1-3 Algorithm | ←/→ Speed | A/D Size | Q Quit",
+                    id="shortcuts",
+                    markup=False
                 )
-
 
 #functions
     def on_mount(self):
@@ -83,18 +135,29 @@ class AlgorithmVisualizer(App):
         self.query_one("#visualizer").border_title = "Visualization"
         self.query_one("#stats").border_title = "Execution"
 
+        self.selected_algorithm = "bubble"
+
+        self.array_size = 20
+
+        self.speed_index = 2
+        self.speed = self.SPEEDS[self.speed_index]
+
         self.original_array = [
-            random.randint(1, 100)
-            for _ in range(20)
+            random.randint(1,100)
+            for _ in range(self.array_size)
         ]
 
         self.sort_timer = self.set_interval(
-            0.1,
+            0.1 / self.speed,
             self.tick,
             pause=True
         )
 
         self.reset_sort()
+        self.refresh_sidebar()
+        self.call_after_refresh(
+        self.refresh_visualizer
+        )
 
 
 
@@ -103,7 +166,9 @@ class AlgorithmVisualizer(App):
         self.sort_timer.pause()
 
         self.array = self.original_array.copy()
-        self.generator = bubble_sort(self.array)
+        algorithm = self.ALGORITHMS[self.selected_algorithm]["function"]
+
+        self.generator = algorithm(self.array)
 
         self.sort_running = False
         self.sort_complete = False
@@ -175,17 +240,62 @@ class AlgorithmVisualizer(App):
 
         self.refresh_visualizer()
 
+    def action_select_algorithm(self, algorithm):
+        if algorithm == self.selected_algorithm:
+            return
+
+        self.selected_algorithm = algorithm
+
+        self.reset_sort()
+        self.refresh_sidebar()
+
+    def update_speed(self):
+        self.speed = self.SPEEDS[self.speed_index]
+
+        self.sort_timer.stop()
+
+        self.sort_timer = self.set_interval(
+            0.1 / self.speed,
+            self.tick,
+            pause= not self.sort_running
+        )
+
+        self.refresh_sidebar()
+
+#speeds
+    def action_increase_speed(self):
+
+        if self.speed_index < len(self.SPEEDS) - 1:
+
+            self.speed_index += 1
+            self.update_speed()
+
+
+    def action_decrease_speed(self):
+
+        if self.speed_index > 0:
+            self.speed_index -=1
+            self.update_speed()
+
 
 
     def refresh_visualizer(self):
 
-        self.query_one("#chart", Static).update(
+        chart = self.query_one("#chart", Static)
+
+        width = chart.content_size.width
+        height = chart.content_size.height
+
+        chart.update(
             render_bars(
                 self.array,
+                height=height,
+                width=width,
                 active=self.active_indices,
                 sorted_indices=self.sorted_indices,
-                operation= self.operation_type
-            )
+                operation=self.operation_type
+            ),
+            layout=False
         )
 
         self.query_one("#stats", Static).update(
@@ -203,6 +313,54 @@ class AlgorithmVisualizer(App):
         elif self.comparisons > 0:
             status = "[#e4b16d]Paused[/]"
 
+        else:
+            status = "[#b0b3be]Ready[/]"
+
+        algorithm_name = self.ALGORITHMS[
+            self.selected_algorithm
+        ]["name"]
+
+        self.query_one("#algorithm", Static).update(
+            f"{algorithm_name} | {status}"
+        )
+
+
+#sidebar
+    
+    def refresh_sidebar(self):
+
+        algorithm_text = []
+        for index, (key, info ) in enumerate(
+            self.ALGORITHMS.items(), start=1
+        ):
+
+            if key == self.selected_algorithm:
+                algorithm_text.append(
+                    f"[#e4b16d]> {index}. {info['name']}[/]"
+                )
+
+            else:
+                algorithm_text.append(
+                    f"[#b0b3be]  {index}. {info['name']}[/]"
+                )
+        self.query_one("#algorithms", Static).update(
+            "\n".join(algorithm_text)
+        )
+
+
+        self.query_one("#configuration", Static).update(
+            f"Size: {self.array_size}\n"
+            f"Speed: {self.speed:g}x\n"
+            f"Data: Random"
+        )
+        info = self.ALGORITHMS[self.selected_algorithm]
+
+        self.query_one("#complexity", Static).update(
+            f"Best: {info['best']}\n"
+            f"Average: {info['average']}\n"
+            f"Worst: {info['worst']}\n"
+            f"Space: {info['space']}"
+        )
 
 
     def tick(self):
@@ -226,6 +384,8 @@ class AlgorithmVisualizer(App):
             self.sort_timer.resume()
             self.sort_running = True
 
+        self.refresh_visualizer()
+
 
 
     def action_step(self):
@@ -239,15 +399,29 @@ class AlgorithmVisualizer(App):
         self.reset_sort()
 
 
-
+#arrays
     def action_generate(self):
 
         self.original_array = [
             random.randint(1, 100)
-            for _ in range(20)
+            for _ in range(self.array_size)
         ]
 
         self.reset_sort()
+
+    def action_increase_size(self):
+
+        if self.array_size < 40:
+            self.array_size +=5
+            self.action_generate()
+            self.refresh_sidebar()
+
+    def action_decrease_size(self):
+        if self.array_size > 5:
+            self.array_size -= 5
+
+            self.action_generate()
+            self.refresh_sidebar()
 
 
 

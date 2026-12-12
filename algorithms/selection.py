@@ -9,8 +9,8 @@ def selection_sort(array):
         for j in range(i+1, n):
 
             yield{
-                type:"compare",
-                "indidces": (min_index, j)
+                "type": "compare",
+                "indices": (min_index, j)
             }
 
             if array[j] < array[min_index]:
