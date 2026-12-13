@@ -1,4 +1,4 @@
-# Sorting Visualizer
+# Terminal Sort
 
 An interactive terminal-based sorting algorithm visualizer built with Python, Textual and Rich. It lets visualize sorting algorithms step by step, control their execution and observe how different algorithms work.
 
@@ -28,8 +28,8 @@ Make sure Python and Git are installed.
 **1. Clone the repository**
 
 ```bash
-git clone https://github.com/USERNAME/REPOSITORY.git
-cd REPOSITORY
+git clone https://github.com/huzaifaNotFound/terminal-sort.git
+cd terminal-sort
 ```
 
 **2. Install dependencies**
